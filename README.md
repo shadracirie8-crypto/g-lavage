@@ -1,46 +1,30 @@
-# AutoLav
+# G-Lavage
 
-Application de gestion pour lavage automobile, en cours de cadrage et de développement.
+G-Lavage est une application web Django pour gérer l’activité d’un centre de lavage automobile : prestations, lavages, clients, personnel, commissions, caisse, dépenses, rapports et abonnements.
 
-## Environnement
+## Technologies
 
-- Python 3.14
-- Django 6.x
-- Pillow 13.x (validation des fichiers logo)
-- SQLite (base locale `db.sqlite3`)
+- Python 3.13 ou supérieur compatible avec Django 6
+- Django 6
+- SQLite pour le développement local et la démonstration initiale ; PostgreSQL recommandé pour la production
+- Pillow pour les logos et ReportLab pour les reçus et exports PDF
 
-Les logos importés sont enregistrés en local sous `media/establishment/logos/`. Le champ logo de l’établissement est facultatif.
-
-Les fichiers statiques du projet se trouvent dans `static/`, organisé en `css/`, `js/` et `images/`.
-
-Les templates partagés sont dans `templates/` (`base.html`), et chaque application possède son espace `templates/<application>/` pour ses pages.
-
-## Lancer en développement (Windows PowerShell)
+## Démarrage local
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
 ```
 
-Puis ouvrir `http://127.0.0.1:8000/` dans le navigateur.
+Ouvre `http://127.0.0.1:8000/` et crée un établissement depuis la page d’inscription. La base `db.sqlite3` locale et les fichiers téléversés sont ignorés par Git.
 
-Pour créer un compte d’administration Django :
+## Configuration
 
-```powershell
-python manage.py createsuperuser
-```
+Les paramètres de déploiement sont lus depuis l’environnement : `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` et `DATABASE_URL`. Les valeurs d’exemple sont dans `.env.example`. Ne publie jamais de vrais secrets ni de données clients.
 
-Les règles métier, modèles et écrans de l’application seront ajoutés après validation des décisions fonctionnelles avec le responsable du projet.
+## Déploiement
 
-## Applications Django
-
-- `core` : accueil, paramètres généraux et éléments communs.
-- `personnel` : gérants, laveurs et employés.
-- `catalogue` : prestations et tarifs.
-- `clients` : clients et véhicules.
-- `lavages` : opérations de lavage, attribution du laveur, commission et reçu.
-- `caisse` : encaissements, dépenses, paiements de commissions et clôtures.
-- `rapports` : bilans journaliers et mensuels.
-
-Les applications sont déclarées dans `INSTALLED_APPS`. Leurs modèles sont encore vides ; les règles métier seront ajoutées après validation.
+Voir [HEBERGEMENT.md](HEBERGEMENT.md) pour le déploiement PythonAnywhere, la base PostgreSQL, les fichiers statiques, les migrations et la configuration privée.
