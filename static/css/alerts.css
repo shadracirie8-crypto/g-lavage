@@ -1,0 +1,20 @@
+.django-alert-queue[hidden] { display:none !important; }
+.swal-overlay { position:fixed; inset:0; z-index:20000; display:grid; place-items:center; padding:18px; background:rgba(4,20,50,.56); opacity:0; backdrop-filter:blur(3px); transition:opacity .16s ease; }
+.swal-overlay.swal-is-open { opacity:1; }
+.swal-overlay.swal-is-closing { opacity:0; }
+.swal-dialog { width:min(100%,440px); padding:30px 30px 25px; border:1px solid #e3eafa; border-radius:20px; background:#fff; box-shadow:0 24px 70px rgba(3,20,54,.28); text-align:center; transform:translateY(10px) scale(.98); transition:transform .18s ease; }
+.swal-is-open .swal-dialog { transform:translateY(0) scale(1); }
+.swal-icon { display:grid; width:66px; height:66px; margin:0 auto 16px; place-items:center; border:4px solid currentColor; border-radius:50%; font-size:2.1rem; font-weight:650; line-height:1; }
+.swal-icon-success { color:#18a66a; background:#effbf5; }
+.swal-icon-error { color:#de5260; background:#fff4f4; }
+.swal-icon-warning { color:#e6a600; background:#fff9e9; }
+.swal-icon-info { color:#1769e7; background:#f0f6ff; }
+.swal-title { margin:0; color:#09234c; font-size:1.45rem; font-weight:800; }
+.swal-text { margin:10px 0 23px; color:#566a87; font-size:.98rem; line-height:1.55; overflow-wrap:anywhere; }
+.swal-actions { display:flex; justify-content:center; gap:10px; margin-top:22px; }
+.swal-confirm-button,.swal-cancel-button { min-width:120px; min-height:43px; padding:0 18px; border:0; border-radius:10px; font:inherit; font-weight:800; cursor:pointer; }
+.swal-confirm-button { color:#102244; background:linear-gradient(100deg,#ffd31a,#ffbd00); box-shadow:0 6px 14px rgba(248,185,0,.18); }
+.swal-cancel-button { color:#405572; background:#edf2f8; }
+.swal-confirm-button:focus-visible,.swal-cancel-button:focus-visible { outline:3px solid rgba(23,105,231,.3); outline-offset:2px; }
+@media(max-width:480px) { .swal-dialog { padding:25px 20px 21px; border-radius:17px; } .swal-title { font-size:1.28rem; } .swal-actions { flex-direction:column-reverse; } .swal-confirm-button,.swal-cancel-button { width:100%; } }
+@media(prefers-reduced-motion:reduce) { .swal-overlay,.swal-dialog { transition:none; } }

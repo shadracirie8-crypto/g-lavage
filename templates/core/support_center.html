@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Service client | G-Lavage{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="page-eyebrow">Assistance</p><h1>Service client</h1><p>Pose une question, signale un problème ou envoie une réclamation à G-Lavage.</p></div></div>
+<section class="support-layout">
+    <article class="support-card"><h2>Nouvelle demande</h2><form method="post" class="support-form">{% csrf_token %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<button class="primary-button" type="submit">Envoyer la demande</button></form></article>
+    <article class="support-card"><h2>Mes demandes</h2>{% for ticket in tickets %}<a class="support-ticket-row" href="{% url 'core:support_ticket' ticket.id %}"><span><strong>{{ ticket.subject }}</strong><small>{{ ticket.get_category_display }} · {{ ticket.updated_at|date:"d/m/Y H:i" }}</small></span><span class="support-status support-{{ ticket.status }}">{{ ticket.get_status_display }}</span></a>{% empty %}<p class="operator-empty">Tu n’as pas encore envoyé de demande.</p>{% endfor %}</article>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends base_template %}
+{% block title %}{{ ticket.subject }} | Service client{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="page-eyebrow">{% if operator %}{{ ticket.business.name }} · {{ ticket.get_category_display }}{% else %}{{ ticket.get_category_display }} · {{ ticket.get_status_display }}{% endif %}</p><h1>{{ ticket.subject }}</h1><p>Demande créée le {{ ticket.created_at|date:"d/m/Y à H:i" }}</p></div></div>
+<section class="support-card support-thread">
+    <div class="support-thread-head"><h2>Conversation</h2><span class="support-status support-{{ ticket.status }}">{{ ticket.get_status_display }}</span></div>
+    {% for message in messages_thread %}<article class="support-message{% if message.sender_type == 'operator' %} from-operator{% endif %}"><div><strong>{% if message.sender_type == 'operator' %}Service client AutoLav{% else %}{{ message.sender.get_full_name|default:ticket.business.name }}{% endif %}</strong><time>{{ message.created_at|date:"d/m/Y H:i" }}</time></div><p>{{ message.body|linebreaksbr }}</p></article>{% empty %}<p class="operator-empty">Aucun message dans cette conversation.</p>{% endfor %}
+    {% if ticket.status != 'closed' %}<form method="post" class="support-form support-reply-form">{% csrf_token %}<div class="form-field"><label for="{{ form.body.id_for_label }}">{% if operator %}Ta réponse{% else %}Ajouter un message{% endif %}</label>{{ form.body }}{% for error in form.body.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div><button class="primary-button" type="submit">{% if operator %}Envoyer la réponse{% else %}Envoyer{% endif %}</button></form>{% endif %}
+    {% if operator %}<a class="operator-text-link" href="{% url 'core:operator_support' %}">Retour aux demandes</a>{% else %}<a class="operator-text-link" href="{% url 'core:support_center' %}">Retour au service client</a>{% endif %}
+</section>
+{% endblock %}

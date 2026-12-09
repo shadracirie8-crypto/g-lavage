@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Créer un gérant | AutoLav{% endblock %}
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header"><div><p class="eyebrow">Accès à l’application</p><h1>Créer un compte gérant</h1><p class="wash-date">Le gérant ne pourra pas accéder aux sections Services et Personnel.</p></div></header>
+    <section class="wash-form-panel manager-form-panel">
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="wash-form-grid">{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div>
+            <div class="wash-form-actions"><a class="cancel-link" href="{% url 'core:dashboard' %}">Annuler</a><button class="button-link form-submit" type="submit">Créer le compte gérant</button></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

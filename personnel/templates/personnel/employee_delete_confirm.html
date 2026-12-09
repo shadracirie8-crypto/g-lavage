@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{% if used %}Désactiver{% else %}Supprimer{% endif %} {{ employee.full_name }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="page-header">
+        <p class="eyebrow">Équipe</p>
+        <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>{% if used %}Désactiver cet employé{% else %}Supprimer cette fiche{% endif %}</h1>
+        <p>{{ employee.full_name }}</p>
+    </header>
+    <section class="delete-confirm-panel">
+        {% if used %}
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Cet employé est associé à l’activité</h2>
+            <p class="delete-warning">Il sera désactivé et ne pourra plus être attribué aux nouveaux lavages. Les lavages et mouvements de caisse associés seront conservés.</p>
+            <form method="post" class="wash-form-actions">
+                {% csrf_token %}
+                <a class="cancel-link wash-outline-button" href="{% url 'personnel:detail' employee.pk %}">Annuler</a>
+                <button class="danger-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/><circle cx="12" cy="12" r="9"/></svg>Désactiver l’employé</button>
+            </form>
+        {% else %}
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>Confirmer la suppression ?</h2>
+            <p class="delete-warning">La fiche de « {{ employee.full_name }} » sera supprimée définitivement, car aucun lavage ni mouvement de caisse ne lui est associé.</p>
+            <form method="post" class="wash-form-actions">
+                {% csrf_token %}
+                <a class="cancel-link wash-outline-button" href="{% url 'personnel:detail' employee.pk %}">Annuler</a>
+                <button class="danger-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>Supprimer définitivement</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

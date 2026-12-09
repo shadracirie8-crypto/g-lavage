@@ -1,0 +1,32 @@
+<!doctype html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Console opérateur | G-Lavage{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+</head>
+<body class="operator-shell">
+<div class="app-layout">
+    <aside class="sidebar operator-sidebar">
+        <div class="sidebar-header"><a class="brand" href="{% url 'core:operator_dashboard' %}"><span class="brand-logo-window"><img src="{% static 'images/Logo G-Lavage _ gestion de lavage auto.png' %}" alt=""></span><span class="brand-copy"><strong>G-<em>Lavage</em></strong><small>Console opérateur</small></span></a></div>
+        <p class="sidebar-caption">Plateforme</p>
+        <nav class="navigation" aria-label="Navigation opérateur">
+            <a class="nav-link{% if request.resolver_match.url_name == 'operator_dashboard' or request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'core:operator_dashboard' %}"><span class="nav-icon">⌂</span><span>Vue d’ensemble</span></a>
+            <a class="nav-link{% if request.resolver_match.url_name == 'operator_subscriptions' %} active{% endif %}" href="{% url 'core:operator_subscriptions' %}"><span class="nav-icon">▣</span><span>Établissements & abonnements</span></a>
+            <a class="nav-link{% if request.resolver_match.url_name == 'operator_support' or request.resolver_match.url_name == 'operator_support_detail' %} active{% endif %}" href="{% url 'core:operator_support' %}"><span class="nav-icon">✉</span><span>Service client</span></a>
+            <a class="nav-link{% if request.resolver_match.url_name == 'operator_audit' %} active{% endif %}" href="{% url 'core:operator_audit' %}"><span class="nav-icon">◷</span><span>Audit & sécurité</span></a>
+        </nav>
+        <div class="sidebar-footer"><span class="sidebar-user">Superadmin : <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span><form method="post" action="{% url 'core:logout' %}" class="sidebar-logout-form">{% csrf_token %}<button type="submit" class="sidebar-logout-button">Déconnexion</button></form></div>
+    </aside>
+    <main class="main-content">
+        {% if messages %}<div class="django-alert-queue" hidden aria-hidden="true">{% for message in messages %}<div data-level="{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+<script src="{% static 'js/sidebar.js' %}" defer></script>
+<script src="{% static 'js/sweetalert.js' %}" defer></script>
+<script src="{% static 'js/django_alerts.js' %}" defer></script>
+</body>
+</html>

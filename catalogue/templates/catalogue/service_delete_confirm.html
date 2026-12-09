@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{% if used %}Désactiver{% else %}Supprimer{% endif %} {{ service.name }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="page-header">
+        <p class="eyebrow">Catalogue</p>
+        <h1>{% if used %}Désactiver le service{% else %}Supprimer le service{% endif %}</h1>
+        <p>{{ service.name }}</p>
+    </header>
+
+    <section class="delete-confirm-panel">
+        {% if used %}
+            <h2>Ce service est utilisé dans des lavages</h2>
+            <p class="delete-warning">Il sera désactivé et ne pourra plus être sélectionné pour les nouveaux lavages. Son prix et son nom resteront disponibles dans l’historique.</p>
+            <form method="post" class="wash-form-actions">
+                {% csrf_token %}
+                <a class="cancel-link" href="{% url 'catalogue:detail' service.pk %}">Annuler</a>
+                <button class="danger-button" type="submit">Désactiver le service</button>
+            </form>
+        {% else %}
+            <h2>Confirmer la suppression ?</h2>
+            <p class="delete-warning">Le service « {{ service.name }} » sera supprimé définitivement. Cette action est possible car il n’est associé à aucun lavage.</p>
+            <form method="post" class="wash-form-actions">
+                {% csrf_token %}
+                <a class="cancel-link" href="{% url 'catalogue:detail' service.pk %}">Annuler</a>
+                <button class="danger-button" type="submit">Supprimer définitivement</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

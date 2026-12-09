@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Commissions | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Rémunération des laveurs</p>
+            <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8.5c-.7-.8-1.7-1.2-3.2-1.2-1.8 0-3 .8-3 2.1 0 3.3 6.4 1.2 6.4 4.5 0 1.3-1.3 2.3-3.4 2.3-1.4 0-2.7-.5-3.6-1.5M12 5v14"/></svg>Commissions</h1>
+            <p class="wash-date">Suivi par laveur</p>
+        </div>
+        <a class="button-link wash-yellow-button wash-create-button" href="{% url 'caisse:commission_payment' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Enregistrer un paiement</a>
+    </header>
+
+    <section class="wash-statistics commission-statistics" aria-label="Totaux des commissions">
+        <article class="wash-stat-card wash-total-card">
+            <span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Commissions gagnées</span><strong class="wash-stat-value">{{ earned_in_period|money:currency_code }}</strong><span class="wash-stat-hint">{{ date_filter_label }}</span></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-completed"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Commissions payées</span><strong class="wash-stat-value">{{ paid_in_period|money:currency_code }}</strong><span class="wash-stat-hint">{{ date_filter_label }}</span></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-progress"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Solde total restant dû</span><strong class="wash-stat-value">{{ balance_due|money:currency_code }}</strong><span class="wash-stat-hint">Toutes périodes</span></span>
+        </article>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading">
+            <div>
+                <h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>Commissions par laveur</h2>
+                <p>Les paiements partiels sont déduits du solde total dû.</p>
+            </div>
+            <form class="wash-search" method="get" action="{% url 'caisse:commissions' %}">
+                <label class="visually-hidden" for="commission-search">Rechercher un laveur</label>
+                <input id="commission-search" type="search" name="q" value="{{ query }}" placeholder="Nom du laveur…">
+                <label class="date-filter-label" for="commission-date-filter">Période</label>
+                <select id="commission-date-filter" name="date" class="date-filter-select">
+                    {% for value, label in date_filters %}
+                    <option value="{{ value }}"{% if date_filter == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="wash-yellow-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Rechercher</button>
+                {% if query or date_filter %}<a class="clear-search" href="{% url 'caisse:commissions' %}">Effacer</a>{% endif %}
+            </form>
+        </div>
+        <p class="active-date-filter">Période affichée : {{ date_filter_label }}</p>
+
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead>
+                    <tr><th>Laveur</th><th>Gagné sur la période</th><th>Payé sur la période</th><th>Solde total dû</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td><span class="employee-name-cell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{{ employee.full_name }}</span></td>
+                        <td>{{ employee.earned_in_period|money:currency_code }}</td>
+                        <td>{{ employee.paid_in_period|money:currency_code }}</td>
+                        <td class="commission-balance">{{ employee.balance_due|money:currency_code }}</td>
+                        <td class="row-actions">
+                            <a href="{% url 'caisse:commission_detail' employee.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Détail</a>
+                            {% if employee.balance_due > 0 %}<a class="pay-action" href="{% url 'caisse:commission_payment' %}?employee={{ employee.pk }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Payer</a>{% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td class="empty-table" colspan="5">{% if query %}Aucun laveur ne correspond à « {{ query }} ». {% else %}Aucun laveur enregistré pour le moment.{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

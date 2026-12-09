@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Clôture mensuelle | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div><p class="eyebrow">Administration de la caisse</p><h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h8"/></svg>Clôture mensuelle</h1><p class="wash-date">L’historique est conservé et le solde est reporté au mois suivant.</p></div>
+        <a class="button-link wash-return-button" href="{% url 'caisse:index' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6M8 12h13"/><path d="M3 4v16"/></svg>Retour à la caisse</a>
+    </header>
+
+    <section class="wash-list-panel cash-closing-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h8"/></svg>Préparer une clôture</h2><p>Seul un compte du rôle Administrateur peut clôturer un mois terminé.</p></div></div>
+        <form method="get" class="wash-search" action="{% url 'caisse:cash_closing' %}">
+            <label for="closing-month">{{ form.month.label }}</label>
+            {{ form.month }}
+            <button class="wash-yellow-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-3 2-3-2-3 2-4-2zM8 8h8M8 12h8M8 16h4"/></svg>Afficher le bilan</button>
+        </form>
+        {% for error in form.month.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+        {% if existing_closing %}
+        <div class="wash-detail-card cash-closing-status">
+            <h3><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>Ce mois est déjà clôturé</h3>
+            <p>{{ existing_closing.period_start|date:"m/Y" }} · clôturé le {{ existing_closing.closed_at|date:"d/m/Y H:i" }} par {{ existing_closing.closed_by.username|default:"—" }}</p>
+            <p>Solde de clôture : <strong>{{ existing_closing.closing_balance|money:currency_code }}</strong></p>
+        </div>
+        {% elif preview %}
+        <div class="wash-detail-card cash-closing-summary">
+            <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg>Bilan du mois {{ closing_month|date:"m/Y" }}</h3>
+            <dl>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M4 21h16"/></svg>Solde reporté à l’ouverture</dt><dd>{{ preview.opening_balance|money:currency_code }}</dd>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M4 21h16"/></svg>Entrées du mois</dt><dd>{{ preview.total_incoming|money:currency_code }}</dd>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/><path d="M4 3h16"/></svg>Sorties du mois</dt><dd>{{ preview.total_outgoing|money:currency_code }}</dd>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Solde à reporter</dt><dd><strong>{{ preview.closing_balance|money:currency_code }}</strong></dd>
+            </dl>
+            <form method="post" action="{% url 'caisse:cash_closing' %}" class="wash-form-actions">
+                {% csrf_token %}
+                <input type="hidden" name="month" value="{{ closing_month|date:'Y-m' }}">
+                <a class="cancel-link wash-outline-button" href="{% url 'caisse:index' %}">Annuler</a>
+                <button class="button-link wash-yellow-button form-submit" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Confirmer la clôture du mois</button>
+            </form>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-3 2-3-2-3 2-4-2zM8 8h8M8 12h8M8 16h4"/></svg>Historique des clôtures</h2><p>Chaque clôture conserve les totaux et le solde reporté.</p></div></div>
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead><tr><th>Mois</th><th>Solde d’ouverture</th><th>Entrées</th><th>Sorties</th><th>Solde clôturé</th><th>Clôturé le</th><th>Par</th></tr></thead>
+                <tbody>
+                    {% for closing in closings %}
+                    <tr>
+                        <td>{{ closing.period_start|date:"m/Y" }}</td>
+                        <td>{{ closing.opening_balance|money:currency_code }}</td>
+                        <td>{{ closing.total_incoming|money:currency_code }}</td>
+                        <td>{{ closing.total_outgoing|money:currency_code }}</td>
+                        <td><strong>{{ closing.closing_balance|money:currency_code }}</strong></td>
+                        <td>{{ closing.closed_at|date:"d/m/Y H:i" }}</td>
+                        <td>{{ closing.closed_by.username|default:"—" }}</td>
+                    </tr>
+                    {% empty %}<tr><td class="empty-table" colspan="7">Aucune clôture mensuelle enregistrée.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Rapports | AutoLav{% endblock %}
+
+{% block extra_head %}
+<style>
+    @media print {
+        .sidebar, .flash-messages, .report-filter, .report-header-actions { display: none !important; }
+        .app-layout { display: block !important; }
+        .main-content { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+        .wash-page { gap: 12px !important; }
+        .wash-list-panel, .wash-stat-card { box-shadow: none !important; }
+        .table-scroll { overflow: visible !important; }
+        .wash-table { min-width: 0 !important; width: 100% !important; font-size: 9pt !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wash-page report-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Analyse de l’activité</p>
+            <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg>Rapports</h1>
+            <p class="wash-date">Synthèse des lavages, encaissements, commissions et dépenses</p>
+        </div>
+        <div class="detail-actions report-header-actions">
+            <a class="button-link wash-return-button" href="{% url 'core:dashboard' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6M8 12h13"/><path d="M3 4v16"/></svg>Retour au tableau de bord</a>
+        </div>
+    </header>
+
+    <section class="wash-list-panel report-filter">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h8"/></svg>Choisir une période</h2><p>Les rapports utilisent les dates de création des lavages et les dates d’enregistrement des mouvements financiers.</p></div></div>
+        <form method="get" class="report-period-form" action="{% url 'rapports:index' %}">
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="report-filter-grid">
+                <div class="form-field"><label for="{{ form.period.id_for_label }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>{{ form.period.label }}</label>{{ form.period }}{% for error in form.period.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                <div class="form-field"><label for="{{ form.start_date.id_for_label }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M4 21h16"/></svg>{{ form.start_date.label }}</label>{{ form.start_date }}{% for error in form.start_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                <div class="form-field"><label for="{{ form.end_date.id_for_label }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/><path d="M4 3h16"/></svg>{{ form.end_date.label }}</label>{{ form.end_date }}{% for error in form.end_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                <div class="report-filter-actions">
+                    <button class="button-link wash-yellow-button form-submit" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg>Afficher</button>
+                    <button class="button-link wash-outline-button" type="submit" name="export" value="pdf"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6"/></svg>Exporter PDF</button>
+                    <button class="button-link wash-outline-button" type="submit" name="export" value="print"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Imprimer</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <p class="active-date-filter">Période affichée : {{ period_label }}</p>
+
+    <section class="wash-statistics report-statistics" aria-label="Synthèse du rapport">
+        <article class="wash-stat-card wash-total-card"><span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Lavages</span><strong class="wash-stat-value">{{ wash_count }}</strong><span class="wash-stat-hint">Hors lavages annulés</span></span></article>
+        <article class="wash-stat-card"><span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Chiffre d’affaires des services</span><strong class="wash-stat-value">{{ service_revenue|money:currency_code }}</strong><span class="wash-stat-hint">Prestations réalisées</span></span></article>
+        <article class="wash-stat-card"><span class="wash-stat-icon wash-icon-completed"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Encaissements clients</span><strong class="wash-stat-value">{{ customer_receipts|money:currency_code }}</strong><span class="wash-stat-hint">Paiements enregistrés</span></span></article>
+        <article class="wash-stat-card"><span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8.5c-.7-.8-1.7-1.2-3.2-1.2-1.8 0-3 .8-3 2.1 0 3.3 6.4 1.2 6.4 4.5 0 1.3-1.3 2.3-3.4 2.3M12 5v14"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Commissions gagnées</span><strong class="wash-stat-value">{{ commission_earned|money:currency_code }}</strong><span class="wash-stat-hint">Sur les lavages de la période</span></span></article>
+        <article class="wash-stat-card"><span class="wash-stat-icon wash-icon-completed"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Commissions payées</span><strong class="wash-stat-value">{{ commission_paid|money:currency_code }}</strong><span class="wash-stat-hint">Paiements enregistrés sur la période</span></span></article>
+        <article class="wash-stat-card"><span class="wash-stat-icon wash-icon-expense"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/><path d="M4 3h16"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Dépenses</span><strong class="wash-stat-value">{{ expenses_total|money:currency_code }}</strong><span class="wash-stat-hint">Dépenses enregistrées</span></span></article>
+        <article class="wash-stat-card wash-total-card"><span class="wash-stat-icon wash-icon-profit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Bénéfice estimé</span><strong class="wash-stat-value">{{ estimated_profit|money:currency_code }}</strong><span class="wash-stat-hint">Encaissements − commissions gagnées − dépenses</span></span></article>
+    </section>
+    <section class="wash-list-panel report-chart-panel" aria-labelledby="report-evolution-title">
+        <div class="wash-list-heading"><div><h2 id="report-evolution-title"><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg>Évolution des dépenses et du bénéfice</h2><p>Comparaison jour par jour sur la période sélectionnée.</p></div></div>
+        <div class="report-chart-legend" aria-label="Légende du graphique"><span><i class="report-legend-dot expense-dot"></i>Dépenses</span><span><i class="report-legend-dot profit-dot"></i>Bénéfice estimé</span></div>
+        <div class="report-chart-scroll">
+            <svg class="report-line-chart" viewBox="0 0 920 280" role="img" aria-labelledby="report-chart-title report-chart-desc" preserveAspectRatio="xMidYMid meet">
+                <title id="report-chart-title">Dépenses et bénéfice estimé par jour</title>
+                <desc id="report-chart-desc">La courbe rouge représente les dépenses enregistrées. La courbe verte représente les encaissements clients moins les commissions gagnées et les dépenses.</desc>
+                {% for tick in chart_y_ticks %}<line class="report-chart-gridline" x1="68" x2="890" y1="{{ tick.y }}" y2="{{ tick.y }}"/><text class="report-chart-y-label" x="60" y="{{ tick.y|add:'4' }}" text-anchor="end">{{ tick.value|floatformat:0 }}</text>{% endfor %}
+                <line class="report-chart-zero" x1="68" x2="890" y1="{{ chart_zero_y }}" y2="{{ chart_zero_y }}"/>
+                <path class="report-chart-expenses" d="{{ chart_expense_path }}"/>
+                <path class="report-chart-profit" d="{{ chart_profit_path }}"/>
+                {% for point in chart_values %}<circle class="report-point-expense" cx="{{ point.x }}" cy="{{ point.expense_y }}" r="3.5"><title>{{ point.label }} · Dépenses : {{ point.expenses|money:currency_code }}</title></circle><circle class="report-point-profit" cx="{{ point.x }}" cy="{{ point.profit_y }}" r="3.5"><title>{{ point.label }} · Bénéfice : {{ point.profit|money:currency_code }}</title></circle>{% endfor %}
+                {% for tick in chart_x_ticks %}<text class="report-chart-x-label" x="{{ tick.x }}" y="265" text-anchor="middle">{{ tick.label }}</text>{% endfor %}
+            </svg>
+        </div>
+        <p class="report-result-note">Le bénéfice estimé correspond aux encaissements clients moins les commissions gagnées et les dépenses enregistrées.</p>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-3 2-3-2-3 2-4-2zM8 8h8M8 12h8M8 16h4"/></svg>Résultats par service</h2><p>Quantité, lavages concernés et chiffre d’affaires.</p></div></div>
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead><tr><th>Service</th><th>Quantité</th><th>Lavages</th><th>Chiffre d’affaires</th></tr></thead>
+                <tbody>
+                    {% for row in services %}
+                    <tr><td>{{ row.service_name }}</td><td>{{ row.quantity }}</td><td>{{ row.wash_count }}</td><td>{{ row.revenue|money:currency_code }}</td></tr>
+                    {% empty %}<tr><td class="empty-table" colspan="4">Aucun service vendu sur cette période.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>Activité par laveur</h2><p>Commissions calculées sur les prestations de la période.</p></div></div>
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead><tr><th>Laveur</th><th>Lavages</th><th>Services réalisés</th><th>Commissions gagnées</th></tr></thead>
+                <tbody>
+                    {% for row in washers %}
+                    <tr><td>{{ row.washer__full_name }}</td><td>{{ row.wash_count }}</td><td>{{ row.quantity }}</td><td>{{ row.commission|default:0|money:currency_code }}</td></tr>
+                    {% empty %}<tr><td class="empty-table" colspan="4">Aucune prestation attribuée sur cette période.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Encaissements par moyen de paiement</h2><p>Paiements clients enregistrés durant la période.</p></div></div>
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead><tr><th>Moyen de paiement</th><th>Nombre de paiements</th><th>Montant encaissé</th></tr></thead>
+                <tbody>
+                    {% for row in payment_methods %}
+                    <tr><td>{{ row.payment_method_label }}</td><td>{{ row.count }}</td><td>{{ row.total|money:currency_code }}</td></tr>
+                    {% empty %}<tr><td class="empty-table" colspan="3">Aucun encaissement client sur cette période.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if auto_print %}<script>window.addEventListener("load", () => window.print());</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Databases and local data
+*.sqlite3
+*.sqlite3-journal
+*.db
+media/
+tmp/
+
+# Django generated files
+staticfiles/
+*.log
+
+# IDE and OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

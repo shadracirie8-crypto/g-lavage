@@ -1,0 +1,59 @@
+<!doctype html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AutoLav{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="{% url 'core:dashboard' %}" aria-label="G-Lavage, tableau de bord">
+                    <span class="brand-logo-window"><img src="{% static 'images/Logo G-Lavage _ gestion de lavage auto.png' %}" alt=""></span>
+                    <span class="brand-copy"><strong>G-<em>Lavage</em></strong><small>Gestion de Lavage Auto</small></span>
+                </a>
+                <button class="sidebar-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="primary-navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+            <p class="sidebar-caption">Gestion</p>
+            <nav class="navigation" id="primary-navigation" aria-label="Navigation principale">
+                <a class="nav-link{% if request.resolver_match.namespace == 'core' and request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'core:dashboard' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.5h-4.6V21H4.5a1 1 0 0 1-1-1z"/></svg><span>Tableau de bord</span></a>
+                <a class="nav-link{% if request.resolver_match.namespace == 'lavages' %} active{% endif %}" href="{% url 'lavages:index' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>Lavages</span></a>
+                {% if not is_manager %}<a class="nav-link{% if request.resolver_match.namespace == 'catalogue' %} active{% endif %}" href="{% url 'catalogue:index' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H6"/><path d="M9 8h7M10 11h5"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg><span>Services</span></a>{% endif %}
+                <a class="nav-link{% if request.resolver_match.namespace == 'caisse' and request.resolver_match.url_name == 'commissions' %} active{% endif %}" href="{% url 'caisse:commissions' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3.2-1-1.8 0-3 .8-3 2.1 0 3.3 6.4 1.2 6.4 4.5 0 1.4-1.3 2.4-3.4 2.4-1.4 0-2.7-.4-3.7-1.3M12 5.5v13"/></svg><span>Commissions</span></a>
+                {% if not is_manager %}<a class="nav-link{% if request.resolver_match.namespace == 'personnel' %} active{% endif %}" href="{% url 'personnel:index' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20zM16 5.3a3 3 0 0 1 0 5.5M18 14a4.5 4.5 0 0 1 3 4.3V20h-3"/></svg><span>Personnel</span></a>{% endif %}
+                <a class="nav-link{% if request.resolver_match.namespace == 'caisse' and request.resolver_match.url_name == 'index' %} active{% endif %}" href="{% url 'caisse:index' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h4M16.5 14.5h.1"/></svg><span>Caisses</span></a>
+                <a class="nav-link{% if request.resolver_match.namespace == 'caisse' and request.resolver_match.url_name == 'depenses' %} active{% endif %}" href="{% url 'caisse:depenses' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h6M9 18h3"/></svg><span>Dépenses</span></a>
+                <a class="nav-link{% if request.resolver_match.namespace == 'rapports' %} active{% endif %}" href="{% url 'rapports:index' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17"/><path d="m7 15 4-4 3 2 5-7M7 18v-2M11 18v-5M15 18v-3M19 18V8"/></svg><span>Rapports</span></a>
+                <a class="nav-link{% if request.resolver_match.namespace == 'core' and request.resolver_match.url_name == 'subscription' %} active{% endif %}" href="{% url 'core:subscription' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M7 15h3M16 15h1"/><path d="M7 3v4M17 3v4"/></svg><span>Abonnement</span></a>
+                {% if not request.user.is_superuser %}<a class="nav-link{% if request.resolver_match.url_name == 'support_center' or request.resolver_match.url_name == 'support_ticket' %} active{% endif %}" href="{% url 'core:support_center' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Service client</span></a>{% endif %}
+                {% if request.user.is_superuser %}<a class="nav-link{% if request.resolver_match.url_name == 'operator_subscriptions' %} active{% endif %}" href="{% url 'core:operator_subscriptions' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4M19 6v4M17 15h4M17 19h4"/></svg><span>Espace opérateur</span></a>{% endif %}
+            </nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-user">Connecté : <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span>
+                <form method="post" action="{% url 'core:logout' %}" class="sidebar-logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-logout-button">Déconnexion</button>
+                </form>
+            </div>
+        </aside>
+        <main class="main-content">
+            {% if request.subscription_status == 'grace' or request.subscription_status == 'read_only' %}<div class="subscription-alert{% if request.subscription_status == 'read_only' %} is-expired{% endif %}" role="status"><span>{% if request.subscription_status == 'grace' %}Ton abonnement est arrivé à échéance. Tu gardes toutes les fonctionnalités jusqu’au {{ request.subscription_grace_ends_at|date:"d/m/Y à H:i" }}. Renouvelle-le avant cette date pour éviter le passage en lecture seule.{% else %}La période de grâce est terminée. Ton espace est en lecture seule, mais tes données sont conservées. Renouvelle ton abonnement pour rétablir toutes les fonctionnalités.{% endif %}</span><a href="{% url 'core:subscription' %}">Gérer l’abonnement</a></div>{% endif %}
+            {% if messages %}
+            <div class="django-alert-queue" hidden aria-hidden="true">{% for message in messages %}<div data-level="{{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_js %}{% endblock %}
+    <script src="{% static 'js/sidebar.js' %}" defer></script>
+    <script src="{% static 'js/sweetalert.js' %}" defer></script>
+    <script src="{% static 'js/django_alerts.js' %}" defer></script>
+</body>
+</html>

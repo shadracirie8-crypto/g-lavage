@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#061c48">
+    <title>{% block title %}G-Lavage{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+    <script src="{% static 'js/auth.js' %}" defer></script>
+    <script src="{% static 'js/sweetalert.js' %}" defer></script>
+    <script src="{% static 'js/django_alerts.js' %}" defer></script>
+</head>
+<body class="auth-page">
+    <div class="auth-layout{% if request.resolver_match.url_name == 'owner_registration' %} is-registration{% else %} is-login{% endif %}">
+        <aside class="auth-hero">
+            <div class="auth-hero-image" aria-hidden="true"></div>
+            <div class="auth-hero-shade" aria-hidden="true"></div>
+            <div class="auth-hero-content">
+                <a class="auth-logo-link" href="{% url 'core:login' %}" aria-label="G-Lavage, accueil">
+                    <img class="auth-logo" src="{% static 'images/Logo G-Lavage _ gestion de lavage auto.png' %}" alt="G-Lavage — Gestion de lavage auto">
+                </a>
+                <div class="auth-pitch">
+                    <p class="auth-eyebrow">Votre activité, en un seul espace</p>
+                    <h1>Gérez votre centre de lavage <span>en toute simplicité</span></h1>
+                    <p class="auth-pitch-copy">Suivez les ventes, les laveurs, les clients et les résultats de votre établissement.</p>
+                </div>
+                <div class="auth-features" aria-label="Fonctionnalités">
+                    <div class="auth-feature"><span class="auth-feature-icon" aria-hidden="true">▥</span><span>Ventes &amp;<br>encaissements</span></div>
+                    <div class="auth-feature"><span class="auth-feature-icon" aria-hidden="true">♧</span><span>Laveurs &amp;<br>commissions</span></div>
+                    <div class="auth-feature"><span class="auth-feature-icon" aria-hidden="true">▣</span><span>Clients &amp;<br>véhicules</span></div>
+                    <div class="auth-feature"><span class="auth-feature-icon" aria-hidden="true">⌁</span><span>Rapports &amp;<br>bénéfices</span></div>
+                </div>
+            </div>
+            <div class="auth-wave" aria-hidden="true"></div>
+        </aside>
+
+        <main class="auth-main">
+            <nav class="auth-tabs" aria-label="Compte">
+                <a class="auth-tab{% if request.resolver_match.url_name == 'login' %} is-active{% endif %}" href="{% url 'core:login' %}">
+                    <span aria-hidden="true">♙</span> Se connecter
+                </a>
+                <a class="auth-tab{% if request.resolver_match.url_name == 'owner_registration' %} is-active{% endif %}" href="{% url 'core:owner_registration' %}">
+                    <span aria-hidden="true">♧</span> Créer un compte
+                </a>
+            </nav>
+            <section class="auth-panel">
+                {% if messages %}
+                    <div class="django-alert-queue" hidden aria-hidden="true">{% for message in messages %}<div data-level="{{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </section>
+            <footer class="auth-footer">G-Lavage · Gestion de lavage auto</footer>
+        </main>
+    </div>
+</body>
+</html>

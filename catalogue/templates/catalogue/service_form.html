@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Catalogue</p>
+            <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>{{ page_title }}</h1>
+        </div>
+        <a class="button-link wash-return-button" href="{% url 'catalogue:index' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6M8 12h13"/><path d="M3 4v16"/></svg>Retour aux services</a>
+    </header>
+
+    <form method="post" class="wash-form-panel service-form-panel">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="service-form-grid">
+            {% for field in form %}
+            <div class="form-field{% if field.name == 'description' %} service-description-field{% endif %}{% if field.name == 'is_active' %} checkbox-field{% endif %}">
+                {% if field.name == "is_active" %}
+                    <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.name == "category" %}
+                        <div class="category-field-control">
+                            {{ field }}
+                            <button class="category-add-button" type="button" id="open-category-dialog" aria-label="Ajouter une catégorie" title="Ajouter une catégorie"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                {% endif %}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="wash-form-actions">
+            <a class="cancel-link wash-outline-button" href="{% url 'catalogue:index' %}">Annuler</a>
+            <button class="button-link wash-yellow-button form-submit" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Enregistrer</button>
+        </div>
+    </form>
+
+    <dialog class="quick-category-dialog" id="quick-category-dialog" aria-labelledby="quick-category-title">
+        <form method="post" id="quick-category-form" action="{% url 'catalogue:category_quick_create' %}">
+            {% csrf_token %}
+            <h2 id="quick-category-title">Nouvelle catégorie</h2>
+            <label for="quick-category-name">Nom de la catégorie</label>
+            <input class="form-control" id="quick-category-name" name="name" type="text" maxlength="100" required autofocus>
+            <p class="quick-category-feedback" id="quick-category-feedback" aria-live="polite"></p>
+            <div class="quick-category-actions">
+                <button class="button-link wash-outline-button" type="button" id="close-category-dialog">Annuler</button>
+                <button class="button-link wash-yellow-button form-submit" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Enregistrer</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/category_quick_add.js' %}" defer></script>
+{% endblock %}

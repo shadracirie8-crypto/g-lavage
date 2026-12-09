@@ -1,0 +1,42 @@
+{% extends "core/auth_base.html" %}
+{% block title %}Créer un compte | G-Lavage{% endblock %}
+{% block content %}
+<div class="auth-heading auth-heading-compact">
+    <p class="auth-kicker">Nouvel espace de gestion</p>
+    <h2>Créer votre compte <span>G-Lavage</span></h2>
+    <p>Le propriétaire disposera de tous les droits sur cet établissement.</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="auth-form auth-registration-form">
+    {% csrf_token %}
+    <div class="registration-honeypot" aria-hidden="true">{{ form.website }}</div>
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <section class="auth-form-section">
+        <h3>Informations du propriétaire</h3>
+        <div class="auth-form-grid">
+            {% for field in form %}{% if field.name == 'first_name' or field.name == 'last_name' or field.name == 'owner_phone' or field.name == 'email' %}
+            <div class="form-field{% if field.errors %} has-errors{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            {% endif %}{% endfor %}
+        </div>
+    </section>
+    <section class="auth-form-section">
+        <h3>Informations de l’établissement</h3>
+        <div class="auth-form-grid">
+            {% for field in form %}{% if field.name == 'business_name' or field.name == 'logo' or field.name == 'address' or field.name == 'business_phone' or field.name == 'currency_code' or field.name == 'receipt_footer' %}
+            <div class="form-field{% if field.name == 'address' or field.name == 'receipt_footer' %} auth-field-wide{% endif %}{% if field.errors %} has-errors{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            {% endif %}{% endfor %}
+        </div>
+    </section>
+    <section class="auth-form-section">
+        <h3>Créer vos identifiants</h3>
+        <div class="auth-form-grid">
+            {% for field in form %}{% if field.name == 'password1' or field.name == 'password2' %}
+            <div class="form-field{% if field.errors %} has-errors{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            {% endif %}{% endfor %}
+        </div>
+    </section>
+    <div class="auth-actions">
+        <a class="auth-back-link" href="{% url 'core:login' %}">J’ai déjà un compte</a>
+        <button class="auth-submit" type="submit">Créer le compte propriétaire</button>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Tableau de bord | AutoLav{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <header class="dashboard-topbar">
+        <div>
+            <p class="dashboard-eyebrow">TABLEAU DE BORD</p>
+            <p class="dashboard-subtitle">Vue d'ensemble des activités</p>
+        </div>
+        <div class="dashboard-user-tools">
+            {% if is_business_owner %}<a class="dashboard-see-all dashboard-create-manager" href="{% url 'core:manager_create' %}">Créer un gérant</a>{% endif %}
+            <a class="notification-link{% if waiting_count %} has-notifications{% endif %}" href="{% url 'lavages:index' %}" aria-label="{{ waiting_count }} lavage(s) en attente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                {% if waiting_count %}<span class="notification-count">{{ waiting_count }}</span>{% endif %}
+            </a>
+            <div class="dashboard-profile">
+                <span class="dashboard-avatar" aria-hidden="true">👨🏾‍💼</span>
+                <span class="dashboard-profile-copy"><strong>{% if is_manager %}Gérant{% else %}Administrateur{% endif %}</strong><small>{{ request.user.get_full_name|default:request.user.username }}</small></span>
+                <svg class="profile-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <form method="get" class="dashboard-filter-bar">
+        <svg class="dashboard-calendar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3M8 17h2"/></svg>
+        <label class="visually-hidden" for="dashboard-period">Période</label>
+        <select id="dashboard-period" class="date-filter-select" name="period" onchange="this.form.submit()">
+            {% for value,label in period_choices %}<option value="{{ value }}"{% if period == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <span class="dashboard-range-fields"{% if period != 'custom' %} hidden{% endif %}>
+            <label for="dashboard-start">Du</label><input id="dashboard-start" type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+            <label for="dashboard-end">Au</label><input id="dashboard-end" type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+            <button class="dashboard-filter-submit" type="submit">Appliquer</button>
+        </span>
+        <span class="dashboard-period-note">{{ period_label }}{% if period == 'custom' %} · {{ start_date|date:'d/m/Y' }} au {{ end_date|date:'d/m/Y' }}{% endif %}</span>
+    </form>
+
+    <section class="dashboard-kpis" aria-label="Indicateurs de la période">
+        <article class="dashboard-kpi dashboard-kpi-sales"><span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M9 9h2m2 0h2"/></svg></span><span class="dashboard-kpi-copy"><span>Lavages</span><strong>{{ wash_count }}</strong><small>hors annulations</small></span></article>
+        <article class="dashboard-kpi dashboard-kpi-revenue"><span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v4c0 1.7 3.1 3 7 3m-7-3c0 1.7 3.1 3 7 3m4-4c3.8.2 7-1 7-3v4c0 1.5-2.5 2.7-6 3M3 14v4c0 1.7 3.1 3 7 3h4"/><path d="M14 13c0 1.7 2.2 3 5 3s3-.6 3-1.5-1-1.4-3-1.8-3-1-3-1.8 1.2-1.4 3-1.4 3 .5 3 1.4M19 8v9"/></svg></span><span class="dashboard-kpi-copy"><span>Recettes encaissées</span><strong>{{ receipts|money:currency_code }}</strong><small>paiements clients enregistrés</small></span></article>
+        <article class="dashboard-kpi dashboard-kpi-commissions"><span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20zM16 11l2 2 4-5M17 4h4v4"/><path d="M6 14h6"/></svg></span><span class="dashboard-kpi-copy"><span>Commissions</span><strong>{{ commissions|money:currency_code }}</strong><small>gagnées sur les lavages</small></span></article>
+        <article class="dashboard-kpi dashboard-kpi-expenses"><span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 5V3h8v2M8 10h8M8 14h3M15 14h1M8 18h3"/><circle cx="17" cy="17" r="3"/><path d="M17 15.5v3M16 16.2h2"/></svg></span><span class="dashboard-kpi-copy"><span>Dépenses</span><strong>{{ expenses|money:currency_code }}</strong><small>hors annulations</small></span></article>
+        <article class="dashboard-kpi dashboard-kpi-profit"><span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5"/><circle cx="12" cy="12" r="10"/></svg></span><span class="dashboard-kpi-copy"><span>Bénéfice estimé</span><strong>{{ profit|money:currency_code }}</strong><small>recettes − commissions − dépenses</small></span></article>
+    </section>
+
+    <section class="dashboard-chart-grid">
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <div><h2>Évolution des recettes</h2><p>Encaissements journaliers</p></div>
+                <form method="get" class="chart-filter">
+                    <input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="start_date" value="{{ start_date|date:'Y-m-d' }}"><input type="hidden" name="end_date" value="{{ end_date|date:'Y-m-d' }}"><input type="hidden" name="service_period" value="{{ service_period }}">
+                    <label class="visually-hidden" for="revenue-period">Période du graphique des recettes</label>
+                    <select id="revenue-period" name="revenue_period" onchange="this.form.submit()">{% for value,label in chart_choices %}<option value="{{ value }}"{% if revenue_period == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </form>
+            </div>
+            <div class="dashboard-line-chart">
+                <div class="chart-y-labels"><span>{{ revenue_max|money:currency_code }}</span><span>0 FCFA</span></div>
+                <svg viewBox="0 0 700 220" role="img" aria-label="Courbe des recettes encaissées">
+                    <line x1="28" y1="28" x2="672" y2="28" class="chart-gridline"/><line x1="28" y1="110" x2="672" y2="110" class="chart-gridline"/><line x1="28" y1="192" x2="672" y2="192" class="chart-gridline"/>
+                    {% if line_path %}<polyline points="{{ line_path }}" class="revenue-line"/>{% for day,value,point in revenue_days %}<circle cx="{{ point.0 }}" cy="{{ point.1 }}" r="4" class="revenue-point"><title>{{ day|date:'d/m' }} : {{ value|money:currency_code }}</title></circle>{% endfor %}{% endif %}
+                </svg>
+            </div>
+            <div class="chart-x-labels">{% for day,value,point in revenue_days %}<span>{{ day|date:'d/m' }}</span>{% endfor %}</div>
+        </article>
+
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <div><h2>Répartition des services</h2><p>Valeur des prestations réalisées</p></div>
+                <form method="get" class="chart-filter">
+                    <input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="start_date" value="{{ start_date|date:'Y-m-d' }}"><input type="hidden" name="end_date" value="{{ end_date|date:'Y-m-d' }}"><input type="hidden" name="revenue_period" value="{{ revenue_period }}">
+                    <label class="visually-hidden" for="service-period">Période du graphique des services</label>
+                    <select id="service-period" name="service_period" onchange="this.form.submit()">{% for value,label in chart_choices %}<option value="{{ value }}"{% if service_period == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </form>
+            </div>
+            {% if pie_segments %}
+            <div class="service-pie-layout">
+                <svg class="service-pie" viewBox="0 0 200 200" role="img" aria-label="Répartition de la valeur des services">{% for segment in pie_segments %}<path d="{{ segment.path }}" fill="{{ segment.color }}"><title>{{ segment.name }} : {{ segment.amount|money:currency_code }}</title></path>{% endfor %}</svg>
+                <ul class="service-legend">{% for segment in pie_segments %}<li><i style="--legend-color:{{ segment.color }}"></i><span>{{ segment.name }}</span><strong>{{ segment.amount|money:currency_code }}</strong></li>{% endfor %}</ul>
+            </div>
+            {% else %}<p class="chart-empty">Aucune prestation sur cette période.</p>{% endif %}
+        </article>
+    </section>
+
+    <section class="dashboard-panel washer-performance">
+        <div class="dashboard-panel-heading">
+            <div><h2>Performance des laveurs</h2><p>Nombre de lavages attribués · {{ washer_period_label }}</p></div>
+            <form method="get" class="chart-filter">
+                <input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="start_date" value="{{ start_date|date:'Y-m-d' }}"><input type="hidden" name="end_date" value="{{ end_date|date:'Y-m-d' }}"><input type="hidden" name="revenue_period" value="{{ revenue_period }}"><input type="hidden" name="service_period" value="{{ service_period }}">
+                <label class="visually-hidden" for="washer-period">Période de performance des laveurs</label>
+                <select id="washer-period" name="washer_period" onchange="this.form.submit()">{% for value,label in chart_choices %}<option value="{{ value }}"{% if washer_period == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </form>
+        </div>
+        {% if washer_rows %}<div class="washer-bars">{% for row in washer_rows %}<div class="washer-bar-row"><span>{{ row.washer__full_name }}</span><div class="washer-bar-track"><i style="width:{% widthratio row.wash_count max_washer_count 100 %}%"></i></div><strong>{{ row.wash_count }}</strong></div>{% endfor %}</div>{% else %}<p class="chart-empty">Aucun lavage attribué sur cette période.</p>{% endif %}
+    </section>
+
+    <section class="dashboard-panel latest-washes">
+        <div class="dashboard-panel-heading"><div><h2>Les 7 derniers lavages</h2><p>Activité récente, annulations exclues</p></div><a class="dashboard-see-all" href="{% url 'lavages:index' %}">Voir tout</a></div>
+        <div class="table-scroll"><table class="wash-table"><thead><tr><th>N°</th><th>Client</th><th>Véhicule</th><th>Service(s)</th><th>État</th><th>Date</th></tr></thead><tbody>
+            {% for wash in latest_washes %}<tr><td>#{{ wash.pk }}</td><td>{{ wash.customer.full_name|default:'—' }}</td><td>{{ wash.vehicle|default:'—' }}</td><td>{% for line in wash.lines.all %}{{ line.service_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td><td>{{ wash.get_status_display }}</td><td>{{ wash.created_at|date:'d/m/Y H:i' }}</td></tr>{% empty %}<tr><td colspan="6" class="empty-table">Aucun lavage enregistré.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+</div>
+{% endblock %}

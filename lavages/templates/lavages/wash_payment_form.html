@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Encaisser le lavage #{{ wash.pk }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Encaissement</p>
+            <h1>Lavage #{{ wash.pk }}</h1>
+            <p class="wash-date">{{ wash.customer.full_name|default:"Client" }} · {{ wash.reference }}</p>
+        </div>
+        <a class="button-link secondary-button" href="{% url 'lavages:detail' wash.pk %}">Retour au lavage</a>
+    </header>
+
+    <form method="post" class="wash-form-panel service-form-panel">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="wash-detail-card">
+            <dl>
+                <dt>Montant total à encaisser</dt>
+                <dd><strong>{{ total|money:currency_code }}</strong></dd>
+                <dt>Règlement</dt><dd>En une seule fois, pour le montant total</dd>
+            </dl>
+        </div>
+        <div class="service-form-grid">
+            {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="wash-form-actions">
+            <a class="cancel-link" href="{% url 'lavages:detail' wash.pk %}">Annuler</a>
+            <button class="button-link form-submit" type="submit">Confirmer l’encaissement</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

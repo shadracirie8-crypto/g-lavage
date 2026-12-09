@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Lavages | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Suivi de l’activité</p>
+            <h1>Lavages</h1>
+            <p class="wash-date">Statistiques du {{ today|date:"d/m/Y" }}</p>
+        </div>
+        <a class="button-link wash-create-button wash-yellow-button" href="{% url 'lavages:create' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 5 7h14l2 6v6h-3v-3H6v3H3zM5 7l2-4h10l2 4M3 13h18"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/><path d="M12 8v3m-1.5-1.5h3"/></svg><span>Enregistrer un lavage</span></a>
+    </header>
+
+    <section class="wash-statistics" aria-label="Statistiques des lavages du jour">
+        <article class="wash-stat-card wash-total-card">
+            <span class="wash-stat-icon wash-icon-total" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11.5 4.4 7h15.2l1.4 4.5v8h-3v-4H6v4H3zM4.4 7l1.8-4h11.6l1.8 4M3 11.5h18M7 11.5v2m10-2v2"/><circle cx="7" cy="7" r=".6"/><circle cx="17" cy="7" r=".6"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Nombre de lavages</span><strong class="wash-stat-value">{{ wash_count }}</strong><span class="wash-stat-hint">Aujourd’hui</span></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-progress" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">En cours</span><strong class="wash-stat-value">{{ in_progress_count }}</strong></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-completed" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.5 12.2 3 3 6-6.4"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Terminé</span><strong class="wash-stat-value">{{ completed_count }}</strong></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-waiting" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">En attente</span><strong class="wash-stat-value">{{ waiting_count }}</strong></span>
+        </article>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading">
+            <div>
+                <h2>Liste des lavages</h2>
+                <p>Rechercher et filtrer les lavages enregistrés.</p>
+            </div>
+            <form class="wash-search" method="get" action="{% url 'lavages:index' %}">
+                <label class="visually-hidden" for="wash-search-input">Rechercher un lavage</label>
+                <input
+                    id="wash-search-input"
+                    type="search"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="N° lavage, référence, immatriculation, client…"
+                >
+                <label class="date-filter-label" for="wash-date-filter">Période</label>
+                <select id="wash-date-filter" name="date" class="date-filter-select">
+                    {% for value, label in date_filters %}
+                    <option value="{{ value }}"{% if date_filter == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="wash-yellow-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span>Rechercher</span></button>
+                {% if query or date_filter %}<a class="clear-search" href="{% url 'lavages:index' %}">Effacer</a>{% endif %}
+            </form>
+        </div>
+        <p class="active-date-filter">Période affichée : {{ date_filter_label }}</p>
+
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead>
+                    <tr>
+                        <th>N° lavage</th>
+                        <th>Référence reçu / lavage</th>
+                        <th>Client</th>
+                        <th>Véhicule</th>
+                        <th>Services</th>
+                        <th>État</th>
+                        <th>Date</th>
+                        <th>Enregistré par</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for wash in washes %}
+                    <tr>
+                        <td>#{{ wash.pk }}</td>
+                        <td class="reference-cell">{{ wash.reference }}</td>
+                        <td>{{ wash.customer.full_name|default:"—" }}</td>
+                        <td>{{ wash.vehicle.registration|default:"—" }}{% if wash.vehicle.make %}<small class="vehicle-description">{{ wash.vehicle.make }}</small>{% endif %}</td>
+                        <td>
+                            {% for line in wash.lines.all %}
+                                {{ line.service_name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}—{% endfor %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ wash.status }}">{{ wash.get_status_display }}</span>
+                            {% if wash.status == "waiting" or wash.status == "in_progress" %}
+                            <form class="status-action-form" method="post" action="{% url 'lavages:advance_status' wash.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button class="status-action-button" type="submit">{% if wash.status == "waiting" %}Démarrer{% else %}Terminer{% endif %}</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                        <td>{{ wash.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>{% if wash.created_by %}{{ wash.created_by.get_full_name|default:wash.created_by.email|default:wash.created_by.username }}{% else %}Ancien enregistrement{% endif %}</td>
+                        <td class="row-actions">
+                            <a class="row-action-view" href="{% url 'lavages:detail' wash.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>Voir</a>
+                            {% if wash.status != "cancelled" %}<a class="row-action-edit" href="{% url 'admin:lavages_wash_change' wash.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3zM14.8 6.7l3 3"/></svg>Modifier</a>{% endif %}
+                            <a class="row-action-receipt" href="{% url 'lavages:receipt' wash.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 11h1"/></svg>Imprimer reçu</a>
+                            {% if wash.status != "cancelled" %}<a class="delete-action" href="{% url 'lavages:delete_or_cancel' wash.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5"/></svg>Supprimer / annuler</a>{% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td class="empty-table" colspan="9">
+                            {% if query %}Aucun lavage ne correspond à « {{ query }} » pour la période choisie.{% elif date_filter %}Aucun lavage enregistré pour cette période.{% else %}Aucun lavage enregistré pour le moment.{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+</section>
+</div>
+{% endblock %}

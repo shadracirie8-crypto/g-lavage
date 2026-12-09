@@ -1,0 +1,28 @@
+{% extends "core/operator_base.html" %}
+{% block title %}Vue d’ensemble opérateur | G-Lavage{% endblock %}
+{% block content %}
+<div class="page-heading operator-heading"><div><p class="page-eyebrow">Pilotage de G-Lavage</p><h1>Tableau de bord opérateur</h1><p>Vue globale des établissements et de l’activité de la plateforme.</p></div><div class="operator-welcome">👤 <span>Bonjour, <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span></div></div>
+
+<section class="operator-stat-grid">
+    <article class="operator-stat"><span>Établissements</span><strong>{{ business_count }}</strong></article>
+    <article class="operator-stat"><span>Lavages enregistrés</span><strong>{{ wash_count }}</strong><small>{{ today_washes }} aujourd’hui</small></article>
+    <article class="operator-stat"><span>Abonnements actifs</span><strong>{{ active_count }}</strong><small>{{ trial_count }} en essai</small></article>
+    <article class="operator-stat"><span>Revenus abonnements · ce mois</span><strong>{{ monthly_income }} FCFA</strong></article>
+    <article class="operator-stat operator-stat-warning"><span>Paiements à vérifier</span><strong>{{ pending_payment_count }}</strong></article>
+</section>
+
+<section class="operator-stat-grid operator-status-grid">
+    <article class="operator-stat"><span>Essais en cours</span><strong>{{ trial_count }}</strong></article>
+    <article class="operator-stat"><span>Actifs</span><strong>{{ active_count }}</strong></article>
+    <article class="operator-stat operator-stat-warning"><span>Période de grâce</span><strong>{{ grace_count }}</strong></article>
+    <article class="operator-stat operator-stat-expired"><span>Lecture seule</span><strong>{{ readonly_count }}</strong></article>
+    <article class="operator-stat operator-stat-expired"><span>Échecs / alertes sécurité · 7 j</span><strong>{{ security_week_count }}</strong><small>{{ failed_login_count }} connexions échouées</small></article>
+</section>
+
+<section class="operator-chart-grid">
+    <article class="operator-panel"><div class="operator-panel-heading"><div><p class="page-eyebrow">7 derniers jours</p><h2>Évolution des abonnements</h2></div></div><div class="operator-chart-legend"><span><i class="legend-blue"></i>Paiements abonnements (FCFA)</span><span><i class="legend-yellow"></i>Lavages enregistrés</span></div><svg class="operator-chart" viewBox="0 0 700 140" role="img" aria-label="Tendance sur les sept derniers jours"><line x1="20" y1="110" x2="680" y2="110"/><line x1="20" y1="65" x2="680" y2="65"/><line x1="20" y1="20" x2="680" y2="20"/><polyline class="chart-income" points="{{ income_points }}"/><polyline class="chart-washes" points="{{ wash_points }}"/></svg><div class="operator-chart-labels">{% for day,washes,income in chart_days %}<span>{{ day|date:"D" }}</span>{% endfor %}</div></article>
+    <article class="operator-panel operator-quick-panel"><div class="operator-panel-heading"><div><p class="page-eyebrow">À suivre</p><h2>Alertes plateforme</h2></div></div><a href="{% url 'core:operator_subscriptions' %}?status=grace">{{ grace_count }} établissement(s) en grâce</a><a href="{% url 'core:operator_subscriptions' %}?status=read_only">{{ readonly_count }} en lecture seule</a><a href="{% url 'core:operator_subscriptions' %}">{{ pending_payment_count }} paiement(s) en attente</a><a href="{% url 'core:operator_support' %}">{{ open_support_count }} demande(s) au service client</a><a href="{% url 'core:operator_audit' %}">{{ security_week_count }} événement(s) de sécurité récent(s)</a></article>
+</section>
+
+<section class="operator-panel"><div class="operator-panel-heading"><div><p class="page-eyebrow">Traçabilité</p><h2>Activité récente</h2></div><a class="operator-text-link" href="{% url 'core:operator_audit' %}">Voir le journal complet</a></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Compte</th><th>Établissement</th><th>Action</th><th>Résultat</th></tr></thead><tbody>{% for event in recent_audit %}<tr><td>{{ event.occurred_at|date:"d/m/Y H:i" }}</td><td>{{ event.actor.get_username|default:"Compte supprimé" }}</td><td>{{ event.business.name|default:"Plateforme" }}</td><td>{{ event.method }} {{ event.path }}</td><td>{{ event.response_status }}</td></tr>{% empty %}<tr><td colspan="5">Aucune action enregistrée.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

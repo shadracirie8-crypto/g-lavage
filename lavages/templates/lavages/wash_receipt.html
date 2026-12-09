@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Reçu lavage #{{ wash.pk }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="receipt-page">
+    <div class="receipt-toolbar">
+        <a class="button-link secondary-button" href="{% url 'lavages:detail' wash.pk %}">Retour au lavage</a>
+        <button class="button-link form-submit" type="button" onclick="window.print()">Imprimer le reçu</button>
+    </div>
+
+    <article class="receipt-paper">
+        <header class="receipt-header">
+            {% if establishment and establishment.logo %}
+                <img class="receipt-logo" src="{{ establishment.logo.url }}" alt="Logo {{ establishment.name }}">
+            {% endif %}
+            <h1>{% if establishment %}{{ establishment.name }}{% else %}AutoLav{% endif %}</h1>
+            {% if establishment.address %}<p>{{ establishment.address|linebreaksbr }}</p>{% endif %}
+            {% if establishment.phone %}<p>{{ establishment.phone }}</p>{% endif %}
+        </header>
+
+        <div class="receipt-title">
+            <h2>Reçu de lavage</h2>
+            {% if wash.status == "cancelled" %}<div class="receipt-cancelled">Annulé</div>{% endif %}
+            <p>N° lavage : #{{ wash.pk }}</p>
+            <p>Référence : {{ wash.reference }}</p>
+            <p>Date : {{ wash.created_at|date:"d/m/Y H:i" }}</p>
+        </div>
+
+        <section class="receipt-customer">
+            <p><strong>Client :</strong> {{ wash.customer.full_name|default:"—" }}</p>
+            {% if wash.customer.phone %}<p><strong>Téléphone :</strong> {{ wash.customer.phone }}</p>{% endif %}
+            <p><strong>Véhicule :</strong> {{ wash.vehicle.registration|default:"—" }}{% if wash.vehicle.make %} — {{ wash.vehicle.make }}{% endif %}</p>
+        </section>
+
+        <table class="receipt-table">
+            <thead><tr><th>Prestation</th><th>Qté</th><th>Prix</th></tr></thead>
+            <tbody>
+                {% for line in wash.lines.all %}
+                <tr>
+                    <td>{{ line.service_name }}<small>Laveur : {{ line.washer.full_name }}</small></td>
+                    <td>{{ line.quantity }}</td>
+                    <td>{{ line.line_total|money:currency_code }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr><th colspan="2">Total</th><th>{{ wash.service_total|money:currency_code }}</th></tr></tfoot>
+        </table>
+
+        <section class="receipt-payment">
+            <p><strong>État du paiement :</strong>
+                {% if wash_payment and wash_refunds %}Remboursé
+                {% elif wash_payment %}Payé
+                {% elif wash_payment_history %}Paiement annulé
+                {% else %}À régler{% endif %}
+            </p>
+            {% if wash_payment %}
+                <p><strong>Moyen de paiement :</strong> {{ wash_payment.get_payment_method_display }}</p>
+                <p><strong>Encaissé le :</strong> {{ wash_payment.occurred_at|date:"d/m/Y H:i" }}</p>
+            {% endif %}
+        </section>
+
+        <section class="receipt-tracking">
+            <img src="{{ tracking_qr }}" alt="QR code de suivi du lavage">
+            <div><strong>Suivez l’état de votre lavage</strong><p>Scannez ce QR code avec votre téléphone.</p></div>
+        </section>
+
+        {% if establishment.receipt_footer %}<footer class="receipt-footer">{{ establishment.receipt_footer }}</footer>{% endif %}
+    </article>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.addEventListener("load", () => window.print());
+</script>
+{% endblock %}

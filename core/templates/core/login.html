@@ -1,0 +1,27 @@
+{% extends "core/auth_base.html" %}
+{% block title %}Connexion | G-Lavage{% endblock %}
+{% block content %}
+<div class="auth-heading">
+    <p class="auth-kicker">Espace de gestion</p>
+    <h2>Connexion à <span>G-Lavage</span></h2>
+    <p>Accédez à votre espace de gestion.</p>
+</div>
+<form method="post" class="auth-form auth-login-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+        <div class="form-field{% if field.errors %} has-errors{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">{% if field.name == 'email' %}✉{% else %}♙{% endif %}</span>
+                {{ field }}
+            </div>
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+    {% endfor %}
+    <button class="auth-submit" type="submit"><span aria-hidden="true">↪</span> Se connecter</button>
+</form>
+<p class="auth-switch-note">Vous n’avez pas encore d’espace G-Lavage ?</p>
+<a class="auth-secondary-link" href="{% url 'core:owner_registration' %}">Inscrire mon établissement</a>
+{% endblock %}

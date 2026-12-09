@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div><p class="eyebrow">Équipe</p><h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>{{ page_title }}</h1></div>
+        <a class="button-link wash-return-button" href="{% url 'personnel:index' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6M8 12h13"/><path d="M3 4v16"/></svg>Retour au personnel</a>
+    </header>
+
+    <form method="post" class="wash-form-panel service-form-panel">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="service-form-grid">
+            {% for field in form %}
+            {% if field.is_hidden %}
+                {{ field }}
+            {% elif field.name == 'manager_email' %}
+            <div id="manager-account-fields" class="form-field manager-account-fields" hidden>
+                <label for="{{ field.id_for_label }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                <small>L’adresse e-mail servira d’identifiant de connexion du gérant.</small>
+                {% if not has_manager_account %}
+                    <label for="manager-password-preview">Mot de passe provisoire</label>
+                    <div class="manager-password-preview-row">
+                        <input id="manager-password-preview" class="form-control" type="text" value="{{ form.temporary_password.value|default:'' }}" readonly>
+                        <button type="button" class="button-link wash-yellow-button manager-copy-button" id="copy-manager-password"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copier</button>
+                    </div>
+                    <small id="manager-password-help">Transmets ces identifiants au gérant. Il devra choisir un nouveau mot de passe à sa première connexion.</small>
+                {% else %}
+                    <small>Ce gérant possède déjà un compte. Son adresse e-mail peut être modifiée ici.</small>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="form-field{% if field.name == 'is_active' %} checkbox-field{% endif %}">
+                {% if field.name == "is_active" %}
+                    <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+                {% else %}
+                <label for="{{ field.id_for_label }}">
+                    {% if field.name == 'first_name' or field.name == 'last_name' %}<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    {% elif field.name == 'phone' %}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8L7.7 9.6a16 16 0 0 0 6.7 6.7l1.3-1.3a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2Z"/></svg>
+                    {% elif field.name == 'role' %}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16 4h5v5h-5zM18.5 9v5"/></svg>
+                    {% elif field.name == 'manager_email' %}<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    {% else %}<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>{% endif %}
+                    {{ field.label }}
+                </label>
+                    {{ field }}
+                {% endif %}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <div class="wash-form-actions">
+            <a class="cancel-link wash-outline-button" href="{% url 'personnel:index' %}">Annuler</a>
+            <button class="button-link wash-yellow-button form-submit" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Enregistrer</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/employee_form.js' %}" defer></script>
+{% endblock %}

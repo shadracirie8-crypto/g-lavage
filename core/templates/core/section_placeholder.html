@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section_title }} | AutoLav{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <p class="eyebrow">Gestion AutoLav</p>
+    <h1>{{ section_title }}</h1>
+    <p>{{ section_description }}</p>
+</header>
+
+<section class="empty-state">
+    <h2>Section en préparation</h2>
+    <p>Cette page est prête à accueillir les données et les actions de cette fonctionnalité.</p>
+    <a class="button-link" href="{% url 'core:dashboard' %}">Retour au tableau de bord</a>
+</section>
+{% endblock %}

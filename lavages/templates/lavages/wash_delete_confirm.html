@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{% if has_cash_movements %}Annuler{% else %}Supprimer{% endif %} le lavage #{{ wash.pk }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="page-header">
+        <p class="eyebrow">Confirmation</p>
+        <h1>{% if has_cash_movements %}Annuler le lavage #{{ wash.pk }}{% else %}Supprimer le lavage #{{ wash.pk }}{% endif %}</h1>
+        <p>Référence : {{ wash.reference }}</p>
+    </header>
+
+    <section class="delete-confirm-panel">
+        {% if has_cash_movements %}
+            <h2>Le lavage est lié à la caisse</h2>
+            <p class="delete-warning">Il sera marqué comme annulé et conservé dans l’historique. Pour chaque encaissement de ce lavage, une sortie de caisse du même montant sera enregistrée avec le même moyen de paiement.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-field">
+                    <label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>
+                    {{ form.reason }}
+                    {% for error in form.reason.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="wash-form-actions">
+                    <a class="cancel-link" href="{% url 'lavages:detail' wash.pk %}">Garder le lavage</a>
+                    <button class="danger-button" type="submit">Annuler le lavage</button>
+                </div>
+            </form>
+        {% else %}
+            <h2>Confirmer la suppression ?</h2>
+            <p class="delete-warning">Ce lavage et ses prestations seront supprimés définitivement. Les fiches client et véhicule resteront enregistrées.</p>
+            <form method="post" class="wash-form-actions">
+                {% csrf_token %}
+                <a class="cancel-link" href="{% url 'lavages:detail' wash.pk %}">Garder le lavage</a>
+                <button class="danger-button" type="submit">Supprimer définitivement</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

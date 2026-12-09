@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="refresh" content="30">
+    <meta name="theme-color" content="#061b48">
+    <title>Suivi de lavage | G-Lavage</title>
+    <link rel="stylesheet" href="{% static 'css/wash_tracking.css' %}">
+</head>
+<body>
+    <main class="tracking-shell">
+        <header class="tracking-brand"><span class="tracking-brand-mark">G</span><span>G-<strong>Lavage</strong><small>Suivi de votre lavage</small></span></header>
+        <section class="tracking-card">
+            <p class="tracking-eyebrow">Suivi en ligne</p>
+            <h1>État de votre lavage</h1>
+            <p class="tracking-reference">Référence : {{ wash.reference }}</p>
+
+            {% if wash.status == "cancelled" %}
+                <div class="tracking-cancelled"><span aria-hidden="true">!</span><div><strong>Lavage annulé</strong><p>Veuillez contacter l’établissement pour plus d’informations.</p></div></div>
+            {% else %}
+                <ol class="tracking-steps tracking-{{ wash.status }}" aria-label="Progression du lavage">
+                    <li class="{% if wash.status == 'waiting' %}is-current{% else %}is-done{% endif %}"><span>1</span><strong>En attente</strong></li>
+                    <li class="{% if wash.status == 'in_progress' %}is-current{% elif wash.status == 'completed' %}is-done{% endif %}"><span>2</span><strong>En cours</strong></li>
+                    <li class="{% if wash.status == 'completed' %}is-current{% endif %}"><span>3</span><strong>Terminé</strong></li>
+                </ol>
+                <p class="tracking-current-state">{{ wash.get_status_display }}</p>
+            {% endif %}
+
+            <div class="tracking-service">
+                <span class="tracking-service-label">Service(s)</span>
+                {% for line in wash.lines.all %}<strong>{{ line.service_name }}</strong>{% empty %}<strong>Information indisponible</strong>{% endfor %}
+            </div>
+            <p class="tracking-refresh">Cette page se met à jour automatiquement.</p>
+        </section>
+        <footer class="tracking-footer">G-Lavage · Gestion de lavage auto</footer>
+    </main>
+</body>
+</html>

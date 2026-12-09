@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Personnel | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Équipe</p>
+            <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>Personnel</h1>
+            <p class="wash-date">Gestion des employés et de leurs fonctions</p>
+        </div>
+        <a class="button-link wash-yellow-button wash-create-button" href="{% url 'personnel:create' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>Ajouter un employé</a>
+    </header>
+
+    <section class="wash-statistics service-statistics" aria-label="Statistiques du personnel">
+        <article class="wash-stat-card wash-total-card">
+            <span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Nombre d’employés</span><strong class="wash-stat-value">{{ employee_count }}</strong><span class="wash-stat-hint">Au total</span></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-completed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Actifs</span><strong class="wash-stat-value">{{ active_count }}</strong></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-waiting"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Inactifs</span><strong class="wash-stat-value">{{ inactive_count }}</strong></span>
+        </article>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading">
+            <div>
+                <h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>Liste du personnel</h2>
+                <p>Rechercher par nom, téléphone ou fonction, puis filtrer par date d’ajout.</p>
+            </div>
+            <form class="wash-search" method="get" action="{% url 'personnel:index' %}">
+                <label class="visually-hidden" for="employee-search-input">Rechercher un employé</label>
+                <input id="employee-search-input" type="search" name="q" value="{{ query }}" placeholder="Nom, téléphone, fonction…">
+                <label class="date-filter-label" for="employee-date-filter">Période</label>
+                <select id="employee-date-filter" name="date" class="date-filter-select">
+                    {% for value, label in date_filters %}
+                    <option value="{{ value }}"{% if date_filter == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="wash-yellow-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Rechercher</button>
+                {% if query or date_filter %}<a class="clear-search" href="{% url 'personnel:index' %}">Effacer</a>{% endif %}
+            </form>
+        </div>
+        <p class="active-date-filter">Période affichée : {{ date_filter_label }}</p>
+
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead>
+                    <tr><th>N°</th><th>Nom et prénom</th><th>Téléphone</th><th>Fonction</th><th>État</th><th>Ajouté le</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>#{{ employee.pk }}</td>
+                        <td><span class="employee-name-cell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{{ employee.full_name }}</span></td>
+                        <td><span class="employee-contact-cell"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8L7.7 9.6a16 16 0 0 0 6.7 6.7l1.3-1.3a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2Z"/></svg>{{ employee.phone|default:"—" }}</span></td>
+                        <td><span class="employee-role-cell"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16 4h5v5h-5zM18.5 9v5"/></svg>{{ employee.get_role_display }}</span></td>
+                        <td>{% if employee.is_active %}<span class="status-badge status-completed">Actif</span>{% else %}<span class="status-badge status-waiting">Inactif</span>{% endif %}</td>
+                        <td>{{ employee.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="row-actions">
+                            <a href="{% url 'personnel:detail' employee.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Voir</a>
+                            <a href="{% url 'personnel:update' employee.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4-.8L19.4 7.8a2.1 2.1 0 0 0-3-3L5 16.2 4 20Z"/></svg>Modifier</a>
+                            {% if employee.has_wash_history or employee.has_cash_history %}
+                                {% if employee.is_active %}<a class="delete-action" href="{% url 'personnel:delete_or_deactivate' employee.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/><circle cx="12" cy="12" r="9"/></svg>Désactiver</a>{% else %}<span class="preserved-label">Historique conservé</span>{% endif %}
+                            {% else %}
+                                <a class="delete-action" href="{% url 'personnel:delete_or_deactivate' employee.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>Supprimer</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td class="empty-table" colspan="7">{% if query %}Aucun employé ne correspond à « {{ query }} » pour la période choisie.{% elif date_filter %}Aucun employé ajouté pour cette période.{% else %}Aucun employé enregistré pour le moment.{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

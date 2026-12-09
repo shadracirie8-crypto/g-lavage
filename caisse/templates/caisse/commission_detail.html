@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Commissions de {{ employee.full_name }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Historique des commissions</p>
+            <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{{ employee.full_name }}</h1>
+            {% if employee.phone %}<p class="wash-date">{{ employee.phone }}</p>{% endif %}
+        </div>
+        <div class="detail-actions">
+            <a class="button-link wash-return-button" href="{% url 'caisse:commissions' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6M8 12h13"/><path d="M3 4v16"/></svg>Retour aux commissions</a>
+            {% if balance_due > 0 %}<a class="button-link wash-yellow-button" href="{% url 'caisse:commission_payment' %}?employee={{ employee.pk }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Enregistrer un paiement</a>{% endif %}
+        </div>
+    </header>
+
+    <section class="wash-statistics commission-statistics" aria-label="Solde du laveur">
+        <article class="wash-stat-card"><span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Commissions gagnées</span><strong class="wash-stat-value">{{ earned_total|money:currency_code }}</strong></span></article>
+        <article class="wash-stat-card"><span class="wash-stat-icon wash-icon-completed"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Commissions payées</span><strong class="wash-stat-value">{{ paid_total|money:currency_code }}</strong></span></article>
+        <article class="wash-stat-card wash-total-card"><span class="wash-stat-icon wash-icon-progress"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="wash-stat-copy"><span class="wash-stat-label">Solde restant dû</span><strong class="wash-stat-value">{{ balance_due|money:currency_code }}</strong></span></article>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg>Commissions par lavage</h2><p>Les lavages annulés restent visibles dans l’historique, mais ne génèrent plus de commission due.</p></div></div>
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead><tr><th>Date</th><th>N° lavage</th><th>Service</th><th>Commission</th><th>État du lavage</th><th>Historique</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for line in wash_lines %}
+                    <tr>
+                        <td>{{ line.wash.created_at|date:"d/m/Y H:i" }}</td>
+                        <td><a href="{% url 'lavages:detail' line.wash_id %}">#{{ line.wash_id }}</a></td>
+                        <td>{{ line.service_name }}</td>
+                        <td>{% if line.wash.status == "cancelled" or line.commission_is_voided %}—{% else %}{{ line.commission_amount|money:currency_code }}{% endif %}</td>
+                        <td>{{ line.wash.get_status_display }}</td>
+                        <td>{% if line.commission_is_voided %}Annulée — {{ line.commission_void_reason }}{% else %}—{% endif %}</td>
+                        <td class="row-actions">{% if can_manage_commissions and not line.commission_is_voided and line.wash.status != "cancelled" and line.commission_amount > 0 %}<a class="delete-action" href="{% url 'caisse:cancel_commission' line.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Annuler</a>{% else %}—{% endif %}</td>
+                    </tr>
+                    {% empty %}<tr><td class="empty-table" colspan="7">Aucune commission enregistrée.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading"><div><h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Historique des paiements</h2></div></div>
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead><tr><th>Date</th><th>Montant</th><th>Moyen de paiement</th><th>Note</th><th>État</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.occurred_at|date:"d/m/Y H:i" }}</td>
+                        <td>{{ payment.amount|money:currency_code }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>{% if payment.is_voided %}{{ payment.void_reason }}{% else %}{{ payment.description|default:"—" }}{% endif %}</td>
+                        <td>{% if payment.is_voided %}Annulé{% else %}Enregistré{% endif %}</td>
+                        <td class="row-actions">{% if can_manage_commissions and not payment.is_voided %}<a class="delete-action" href="{% url 'caisse:cancel_commission_payment' payment.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Annuler le paiement</a>{% else %}—{% endif %}</td>
+                    </tr>
+                    {% empty %}<tr><td class="empty-table" colspan="6">Aucun paiement enregistré.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

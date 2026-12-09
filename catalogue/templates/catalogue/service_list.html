@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Services | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div>
+            <p class="eyebrow">Catalogue</p>
+            <h1>Services</h1>
+            <p class="wash-date">Prestations proposées et tarifs</p>
+        </div>
+        <a class="button-link wash-yellow-button wash-create-button" href="{% url 'catalogue:create' %}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><path d="M4 4h16v16H4z"/></svg>
+            Ajouter un service
+        </a>
+    </header>
+
+    <section class="wash-statistics service-statistics" aria-label="Statistiques des services">
+        <article class="wash-stat-card wash-total-card">
+            <span class="wash-stat-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Nombre de services</span><strong class="wash-stat-value">{{ service_count }}</strong><span class="wash-stat-hint">Au total</span></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-completed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Actifs</span><strong class="wash-stat-value">{{ active_count }}</strong></span>
+        </article>
+        <article class="wash-stat-card">
+            <span class="wash-stat-icon wash-icon-waiting"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+            <span class="wash-stat-copy"><span class="wash-stat-label">Inactifs</span><strong class="wash-stat-value">{{ inactive_count }}</strong></span>
+        </article>
+    </section>
+
+    <section class="wash-list-panel">
+        <div class="wash-list-heading">
+            <div>
+                <h2><svg class="section-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>Liste des services</h2>
+                <p>Rechercher par nom, description ou catégorie, puis filtrer par date.</p>
+            </div>
+            <form class="wash-search" method="get" action="{% url 'catalogue:index' %}">
+                <label class="visually-hidden" for="service-search-input">Rechercher un service</label>
+                <input
+                    id="service-search-input"
+                    type="search"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Nom, description, catégorie…"
+                >
+                <label class="date-filter-label" for="service-date-filter">Période</label>
+                <select id="service-date-filter" name="date" class="date-filter-select">
+                    {% for value, label in date_filters %}
+                    <option value="{{ value }}"{% if date_filter == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="wash-yellow-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Rechercher</button>
+                {% if query or date_filter %}<a class="clear-search" href="{% url 'catalogue:index' %}">Effacer</a>{% endif %}
+            </form>
+        </div>
+        <p class="active-date-filter">Période affichée : {{ date_filter_label }}</p>
+
+        <div class="table-scroll">
+            <table class="wash-table">
+                <thead>
+                    <tr>
+                        <th>N° service</th>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Description</th>
+                        <th>Prix</th>
+                        <th>État</th>
+                        <th>Créé le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                    <tr>
+                        <td>#{{ service.pk }}</td>
+                        <td>{{ service.name }}</td>
+                        <td>{{ service.category.name|default:"—" }}</td>
+                        <td class="service-description-cell">{{ service.description|default:"—" }}</td>
+                        <td>{{ service.price|money:currency_code }}</td>
+                        <td>
+                            {% if service.is_active %}<span class="status-badge status-completed">Actif</span>
+                            {% else %}<span class="status-badge status-waiting">Inactif</span>{% endif %}
+                        </td>
+                        <td>{{ service.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="row-actions">
+                            <a href="{% url 'catalogue:detail' service.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Voir</a>
+                            <a href="{% url 'catalogue:update' service.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4-.8L19.4 7.8a2.1 2.1 0 0 0-3-3L5 16.2 4 20Z"/></svg>Modifier</a>
+                            {% if service.has_been_used %}
+                                {% if service.is_active %}<a class="delete-action" href="{% url 'catalogue:delete_or_deactivate' service.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/><circle cx="12" cy="12" r="9"/></svg>Désactiver</a>
+                                {% else %}<span class="preserved-label">Historique conservé</span>{% endif %}
+                            {% else %}
+                                <a class="delete-action" href="{% url 'catalogue:delete_or_deactivate' service.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>Supprimer</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td class="empty-table" colspan="8">
+                            {% if query %}Aucun service ne correspond à « {{ query }} » pour la période choisie.{% elif date_filter %}Aucun service enregistré pour cette période.{% else %}Aucun service enregistré pour le moment.{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

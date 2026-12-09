@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Sortie de caisse #{{ expense.pk }} | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="wash-header">
+        <div><p class="eyebrow">Détail de la sortie #{{ expense.pk }}</p><h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-3 2-3-2-3 2-4-2zM8 8h8M8 12h8M8 16h4"/></svg>{{ expense.expense_category|default:expense.get_movement_type_display }}</h1></div>
+        <div class="detail-actions">
+            <a class="button-link wash-return-button" href="{% url 'caisse:depenses' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6M8 12h13"/><path d="M3 4v16"/></svg>Retour aux dépenses</a>
+            <a class="button-link wash-outline-button" href="{% url 'caisse:index' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Journal de caisse</a>
+        </div>
+    </header>
+
+    <section class="wash-detail-card service-detail-card">
+        <dl>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-3 2-3-2-3 2-4-2zM8 8h8M8 12h8M8 16h4"/></svg>Type de sortie</dt><dd>{{ expense.get_movement_type_display }}</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>Motif</dt><dd>{{ expense.description }}</dd>
+            {% if expense.employee %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Laveur concerné</dt><dd>{{ expense.employee.full_name }}</dd>{% endif %}
+            {% if expense.wash %}<dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/></svg>Lavage lié</dt><dd>#{{ expense.wash_id }} — {{ expense.wash.reference }}</dd>{% endif %}
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8.5c-.7-.8-1.7-1.2-3.2-1.2-1.8 0-3 .8-3 2.1 0 3.3 6.4 1.2 6.4 4.5M12 5v14"/></svg>Montant</dt><dd><strong>{{ expense.amount|money:currency_code }}</strong></dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Moyen de paiement</dt><dd>{{ expense.get_payment_method_display }}</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Date</dt><dd>{{ expense.occurred_at|date:"d/m/Y H:i" }}</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Enregistré par</dt><dd>{{ expense.recorded_by.username|default:"—" }}</dd>
+            <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>État</dt><dd>{% if expense.is_voided %}<span class="status-badge status-waiting">Annulée</span>{% else %}<span class="status-badge status-completed">Enregistrée</span>{% endif %}</dd>
+            {% if expense.is_voided %}
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>Motif d’annulation</dt><dd>{{ expense.void_reason }}</dd>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Annulée le</dt><dd>{{ expense.voided_at|date:"d/m/Y H:i" }}</dd>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Annulée par</dt><dd>{{ expense.voided_by.username|default:"—" }}</dd>
+            {% endif %}
+            {% if reversal %}
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3M17 7l3 3-3 3M7 11l-3 3 3 3"/></svg>Écriture inverse</dt><dd>{{ reversal.get_movement_type_display }} — {{ reversal.amount|money:currency_code }}, {{ reversal.occurred_at|date:"d/m/Y H:i" }}</dd>
+            {% endif %}
+        </dl>
+        {% if can_manage_cash and expense.movement_type in cancellable_movement_types and not expense.is_voided and not expense.reversal_of and not expense.has_reversal %}
+            <a class="delete-action" href="{% url 'caisse:cancel_cash_movement' expense.pk %}?next={% url 'caisse:expense_detail' expense.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Annuler cette sortie</a>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

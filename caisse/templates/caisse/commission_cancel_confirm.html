@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Annuler une commission | AutoLav{% endblock %}
+
+{% block content %}
+<div class="wash-page">
+    <header class="page-header">
+        <p class="eyebrow">Action administrateur</p>
+        <h1><svg class="heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Annuler la commission</h1>
+        <p>Lavage #{{ line.wash_id }} — {{ line.service_name }} — {{ line.washer.full_name }} — {{ line.commission_amount|money:currency_code }}</p>
+    </header>
+    <section class="delete-confirm-panel">
+        <p class="delete-warning">La prestation du lavage sera conservée. Cette commission ne sera plus incluse dans le solde dû ; le motif et l’auteur de l’annulation resteront dans l’historique.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="{{ form.reason.id_for_label }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>{{ form.reason.label }}</label>
+                {{ form.reason }}
+                {% for error in form.reason.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="wash-form-actions">
+                <a class="cancel-link wash-outline-button" href="{% url 'caisse:commission_detail' line.washer_id %}">Retour</a>
+                <button class="danger-button" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Confirmer l’annulation</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
